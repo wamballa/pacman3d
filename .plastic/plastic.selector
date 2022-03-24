@@ -1,0 +1,4 @@
+repository "pacman3d-video@wamballa@cloud"
+  path "/"
+    br "/main"
+    co "/main"
