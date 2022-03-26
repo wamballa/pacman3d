@@ -18,6 +18,7 @@ TagManager:
   - Pill
   - PowerPill
   - Ghost
+  - Portal
   layers:
   - Default
   - TransparentFX

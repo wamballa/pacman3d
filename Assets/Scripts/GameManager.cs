@@ -19,10 +19,27 @@ public class GameManager : MonoBehaviour
     [HideInInspector] public Vector3 pinkyTargetPos;
     [HideInInspector] public Vector3 inkyTargetPos;
 
+    float timer;
+    float timerDelay;
+
+    List<int> timers = new List<int>();
+    int timerIndex = 0;
+    bool timerRunning = false;
+
 
     // Start is called before the first frame update
     void Start()
     {
+        timers.Add(7);
+        timers.Add(20);
+        timers.Add(7);
+        timers.Add(20);
+        timers.Add(5);
+        timers.Add(20);
+        timers.Add(5);
+        timers.Add(20);
+        timers.Add(5);
+
         audio.PlayOneShot(gameStartMusic, 0.6f);
     }
 
@@ -31,11 +48,28 @@ public class GameManager : MonoBehaviour
     {
         if (Input.GetKeyUp(KeyCode.C))
         {
-            //if (pinky != null) pinky.ToggleGhostMode();
-            //if (inky != null) inky.ToggleGhostMode();
-            //if (blinky != null) blinky.ToggleGhostMode();
-            //if (clyde != null) clyde.ToggleGhostMode();
             SetScatterMode();
+        }
+        // Timers
+        if (timerIndex < timers.Count-1)
+        {
+            if (!timerRunning)
+            {
+                timerDelay = timers[timerIndex];
+                timer = Time.time + timerDelay;
+
+                timerRunning = true;
+            }
+            else
+            {
+                if (timer < Time.time)
+                {
+                    timerIndex++;
+                    print(timerIndex);
+                    SetScatterMode();
+                    timerRunning = false;
+                }
+            }
         }
     }
 

@@ -162,15 +162,6 @@ public class Ghost : MonoBehaviour
 
     }
 
-    //private void OnTriggerEnter(Collider other)
-    //{
-    //    if (other.transform.name == "Player")
-    //    {
-    //        print("Hit Player");
-    //        //target = scatterPoint;
-    //        //Destroy(other.gameObject);
-    //    }
-    //}
     public void HandleRoatationsBasedOnPlayerPosition(GameObject nextBlock)
     {
         // Rotates gameobject based on 

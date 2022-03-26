@@ -57,20 +57,30 @@ public class FirstPersonLook : MonoBehaviour
         if (!isPlayerMoving)
         {
             debugAngle.text = angle.ToString();
-            if (angle > 80f && angle < 100f)
+            if (angle > 70f && angle < 110f)
             {
                 if (playerController.CheckIfCanTurnRight())
                 {
-                    print("Turn Right");
+                    //print("Turn Right");
                     Quaternion targetRotation = character.rotation * rightDirection;
                     character.eulerAngles = targetRotation.eulerAngles;
                 }
             }
-            else if (angle < -80f && angle > -100f)
+            else if (angle < -160 || angle > 160)
+            {
+                if (playerController.CheckIfCanTurnRound())
+                {
+                    //print("Turn 180");
+                    Quaternion targetRotation = character.rotation * leftDirection;
+                    targetRotation = targetRotation * leftDirection;
+                    character.eulerAngles = targetRotation.eulerAngles;
+                }
+            }
+            else if (angle < -70f && angle > -110f)
             {
                 if (playerController.CheckIfCanTurnLeft())
                 {
-                    print("Turn Left");
+                    //print("Turn Left");
                     Quaternion targetRotation = character.rotation * leftDirection;
                     character.eulerAngles = targetRotation.eulerAngles;
                 }
