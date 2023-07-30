@@ -11,22 +11,37 @@ public class PlayerCollisionWithGhost : MonoBehaviour
     // Start is called before the first frame update
     public EatPill eatPill;
 
+    GameManager gameManager;
+
     private void Start()
     {
+        gameManager = GameObject.Find("GameManager").GetComponent<GameManager>();
+        if (gameManager == null) print("ERROR: no game manager");
     }
     private void OnTriggerEnter(Collider other)
     {
         if (other.tag == "Ghost")
         {
-            if (eatPill.IsScattering())
+            //if (eatPill.IsScattering())
+            if (gameManager.GetGhostsScared())
             {
                 audio.PlayOneShot(eatGhost, .6f);
+                Ghost ghostScript = other.GetComponent<Ghost>();
+                if (ghostScript != null)
+                {
+                    ghostScript.Reset();
+                    gameObject.GetComponent<EatPill>().UpdateScore(100);
+                }
             }
             else
             {
-                audio.PlayOneShot(playerDie, .6f);
-                //end game and return to menu
-                StartCoroutine(GotoMenuScene());
+                if (gameManager.PlayerWasHit() == false)
+                {
+                    audio.PlayOneShot(playerDie, .6f);
+                    gameManager.PlayerHit();
+                    //end game and return to menu
+                    //StartCoroutine(GotoMenuScene());
+                }
             }
         }
     }

@@ -7,13 +7,13 @@ using UnityEngine.SceneManagement;
 public class EatPill : MonoBehaviour
 {
     public AudioClip eatPill;
-    public AudioClip scatter;
+    //public AudioClip scatter;
     public AudioSource audio;
 
     public GameManager gameManager;
 
     float timer;
-    float timerDelay = 2f;
+    float timerDelay = 12f;
     bool isScattering = false;
 
     int score;
@@ -26,18 +26,6 @@ public class EatPill : MonoBehaviour
     private void Update()
     {
         CheckIfAnyPillsLeft();
-        // handle scatter
-        if (isScattering)
-        {
-            if ( timer <= 0)
-            {
-                audio.loop = false;
-                gameManager.SetScatterMode();
-                isScattering = false;
-            }
-            timer -= Time.deltaTime;
-        }
-
     }
     private void OnTriggerEnter(Collider other)
     {
@@ -52,12 +40,7 @@ public class EatPill : MonoBehaviour
         {
             score += 50;
             SetScoreText();
-            audio.clip = scatter;
-            audio.loop = true;
-            audio.Play();
-            gameManager.SetScatterMode();
-            timer = Time.time + timerDelay;
-            isScattering = true;
+            gameManager.SetGhostsScared();
             Destroy(other.gameObject);
         }
     }
@@ -72,6 +55,11 @@ public class EatPill : MonoBehaviour
         {
             SceneManager.LoadScene(0);
         }
+    }
+    public void UpdateScore(int n)
+    {
+        score += n;
+        SetScoreText();
     }
     public bool IsScattering()
     {

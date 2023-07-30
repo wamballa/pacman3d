@@ -15,17 +15,14 @@ public class Ghost : MonoBehaviour
     public GameObject player;
     public GameObject scatterPoint;
     public GameManager gameManager;
-    //public GameObject testBlock;
 
     // Movement variables
-    //float range = 10f;
-    //Vector3 nextTilePos;
-    //bool canChangeDirection = false;
     GameObject nextBlock;
     bool canMove;
     bool hasNextBlock = false;
     float speed;
-    float initialSpeed = 1f;
+    float initialSpeed = 2f;
+    float scaredSpeed = 3f;
     float rayCastLength = 1f;
 
     private GameObject target;
@@ -34,8 +31,10 @@ public class Ghost : MonoBehaviour
     // Mode variables
     private bool isChasemode = true;
 
-    // UI
-    //public TMP_Text toggleText;
+    // initial settings.
+    Vector3 initialPosition;
+    Quaternion initialRotation;
+
     // Constants
     enum Direction
     {
@@ -68,14 +67,27 @@ public class Ghost : MonoBehaviour
     }
     BlockType nextBlockType;
 
+    public LayerMask layerMask;
+
     // Start is called before the first frame update
     void Start()
     {
         ghostName = transform.name;
         anim = GetComponent<Animator>();
         if (anim == null) print("ERROR: missing animator");
+        speed = initialSpeed;
+        initialPosition = transform.position;
+        initialRotation = transform.rotation;
     }
 
+    public void Reset()
+    {
+        transform.position = initialPosition;
+        transform.rotation = initialRotation;
+        hasNextBlock = false;
+        SetMode("normal", true);
+        
+    }
     // Update is called once per frame
     void Update()
     {
@@ -83,7 +95,7 @@ public class Ghost : MonoBehaviour
         // isChaseMode = false .... scatter ... change target to scatter point
         if (isChasemode)
         {
-            speed = initialSpeed;
+            //speed = initialSpeed;
             switch (ghostName)
             {
                 case "Pinky":
@@ -125,7 +137,7 @@ public class Ghost : MonoBehaviour
         else
         {
             targetPos = scatterPoint.transform.position;
-            speed = initialSpeed * 3f;
+            //speed = initialSpeed;
             Debug.DrawLine(transform.position, targetPos, Color.red, 0.1f);
         }
 
@@ -666,8 +678,11 @@ public class Ghost : MonoBehaviour
     {
         RaycastHit hit;
         Vector3 offsetStart = transform.position + transform.up / 2;
+
+        offsetStart = transform.position;
+
         Ray ray = new Ray(offsetStart, transform.forward);
-        if (Physics.Raycast(ray, out hit, rayCastLength))
+        if (Physics.Raycast(ray, out hit, rayCastLength, layerMask))
         {
             return (hit.transform.gameObject);
         }
@@ -691,19 +706,32 @@ public class Ghost : MonoBehaviour
         return (transform.position + transform.right);
 
     }
-    public void ToggleGhostMode()
+    public void ToggleGhostMode(string mode)
     {
-        isChasemode = !isChasemode;
-        anim.SetBool("isChaseMode", isChasemode);
-        if (isChasemode)
+        // DEPRECATED
+        //if (mode == "scared")
+        //{
+        //    anim.SetBool("isChaseMode", false);
+        //}
+        //else
+        //{
+        //    anim.SetBool("isChaseMode", true);
+        //}
+        //isChasemode = !isChasemode;
+    }
+    public void SetMode(string animation, bool isChasing)
+    {
+        isChasemode = isChasing;
+        if (animation == "scared")
         {
-
+            anim.SetBool("isChaseMode", false);
+            speed = scaredSpeed;
         }
         else
         {
-
+            anim.SetBool("isChaseMode", true);
+            speed = initialSpeed;
         }
-        //print("Toggle Chase Mode = " + isChasemode + " for " + transform.name);
     }
 
     private void OnDrawGizmos()

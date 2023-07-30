@@ -273,7 +273,7 @@ public class ForecastPosition : MonoBehaviour
         // DECISION BLOCK - RIGHT UP DOWN ╞ 
         else if (nextBlockName == BlockType.rightUpDown)
         {
-            print("coming up>>>>>    "+ transform.eulerAngles+ " "+ upDirection.eulerAngles);
+            //print("coming up>>>>>    "+ transform.eulerAngles+ " "+ upDirection.eulerAngles);
             // Coming Up ╞ 
             if (transform.eulerAngles == upDirection.eulerAngles)
             {

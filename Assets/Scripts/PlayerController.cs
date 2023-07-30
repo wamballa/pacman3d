@@ -10,6 +10,11 @@ public class PlayerController : MonoBehaviour
     public float smoothing = 1.5f;
     public Transform cameraTransform;
 
+    // footsteps
+    public AudioClip[] footsteps;
+    public AudioSource audio;
+    int footstepIndex;
+
     bool iAmMoving = false;
 
     public LayerMask layerMask;
@@ -42,14 +47,26 @@ public class PlayerController : MonoBehaviour
     private float journeyLength;
     private Vector3 startPosition;
 
+    Vector3 initialPosition;
+    Quaternion initialRotation;
+
     public Transform portalLeft;
     public Transform portalRight;
 
     void Start()
     {
+        initialPosition = transform.position;
+        initialRotation = transform.rotation;
+        transform.rotation = rightDirection;
         targetPosition = transform.position;
+        nextBlock = GetForwardBlock();
+        ForecastPositions();
     }
-
+    public void ResetPlayer()
+    {
+        transform.position = initialPosition;
+        transform.rotation = initialRotation;
+    }
     void Update()
     {
         HandleMovement();
@@ -62,7 +79,9 @@ public class PlayerController : MonoBehaviour
     void HandleMovement()
     {
         bool forward = Input.GetAxisRaw("Vertical") > 0;
-       
+
+        if (gameManager.PlayerWasHit()) return;
+        
         if (forward)
         {
             if (!iAmMoving)
@@ -74,6 +93,13 @@ public class PlayerController : MonoBehaviour
                     targetPosition = transform.position + (transform.forward * forwardMultiplier);
                     journeyLength = Vector3.Distance(startPosition, targetPosition);
                     nextBlock = GetForwardBlock();
+
+                    audio.PlayOneShot(footsteps[footstepIndex], 1f);
+                    footstepIndex++;
+                    if (footstepIndex == footsteps.Length-1)
+                    {
+                        footstepIndex = 0;
+                    }
                     iAmMoving = true;
                 }
             }
@@ -103,7 +129,7 @@ public class PlayerController : MonoBehaviour
         {
             if (hit.transform.name == "Block")
             {
-                print("Can turn left "+hit.transform.tag);
+                //print("Can turn left "+hit.transform.tag);
                 return true;
             }
         }
@@ -111,7 +137,7 @@ public class PlayerController : MonoBehaviour
     }
     public bool CheckIfCanTurnRound()
     {
-        print("check if can turn round");
+        //print("check if can turn round");
         RaycastHit hit;
         Ray ray = new Ray(transform.position, -transform.forward);
         Debug.DrawRay(transform.position, -transform.forward * 10f, Color.white, 1f);
@@ -155,13 +181,7 @@ public class PlayerController : MonoBehaviour
         return false;
     }
 
-    private void LateUpdate()
-    {
-        float height = transform.position.y;
-        Vector3 newPos = transform.position;
-        newPos.y = height;
-        cameraTransform.position = newPos;
-    }
+
     void ForecastPositions()
     {
         if (true)

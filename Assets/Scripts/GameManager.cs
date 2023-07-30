@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // https://gameinternals.com/understanding-pac-man-ghost-behavior#:~:text=The%20purpose%20of%20the%20game%20is%20very%20simple,four%20ghosts%20that%20pursue%20Pac-Man%20through%20the%20maze.
 
@@ -9,6 +10,8 @@ public class GameManager : MonoBehaviour
 
     public AudioSource audio;
     public AudioClip gameStartMusic;
+    public AudioClip scatter;
+    public AudioClip backgroundMusic;
 
     // Reference variables
     public Ghost pinky;
@@ -26,6 +29,64 @@ public class GameManager : MonoBehaviour
     int timerIndex = 0;
     bool timerRunning = false;
 
+    float ghostScaredTimer;
+    float ghostScaredDelayer = 10f;
+
+    bool areGhostsScared = false;
+    bool areGhostsChasing = true;
+
+    // Player hit stuff
+    public PlayerController playerController;
+    int lives = 3;
+    public GameObject[] lifeImage;
+    bool playerWasHit;
+
+    public void PlayerHit()
+    {
+        lives--;
+        if (lives > 0)
+        {
+            // remove lives
+            lifeImage[lives].SetActive(false);
+
+            playerWasHit = true;
+            StartCoroutine(ResetPlayer());
+        }
+        else
+        {
+            StartCoroutine(GotoMenuScene());
+        }
+
+    }
+    IEnumerator ResetPlayer()
+    {
+        yield return new WaitForSeconds(3f);
+        playerWasHit = false;
+        audio.PlayOneShot(gameStartMusic, 0.6f);
+        playerController.ResetPlayer();
+    }
+    public bool PlayerWasHit()
+    {
+        return playerWasHit;
+    }
+    IEnumerator GotoMenuScene()
+    {
+        yield return new WaitForSeconds(3f);
+        SceneManager.LoadScene(0);
+    }
+    public void SetGhostsScared()
+    {
+        areGhostsScared = true;
+        ghostScaredTimer = Time.time + ghostScaredDelayer;
+        audio.clip = scatter;
+        audio.loop = true;
+        audio.Play();
+        SetScatterMode("scared", false);
+    }
+    public bool GetGhostsScared()
+    {
+        return areGhostsScared;
+    }
 
     // Start is called before the first frame update
     void Start()
@@ -40,46 +101,71 @@ public class GameManager : MonoBehaviour
         timers.Add(20);
         timers.Add(5);
 
+        //timers.Add(1);
+        //timers.Add(1);
+        //timers.Add(1);
+        //timers.Add(1);
+        //timers.Add(1);
+        //timers.Add(1);
+        //timers.Add(1);
+        //timers.Add(1);
+        //timers.Add(1);
+
         audio.PlayOneShot(gameStartMusic, 0.6f);
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKeyUp(KeyCode.C))
+        if (!areGhostsScared)
         {
-            SetScatterMode();
-        }
-        // Timers
-        if (timerIndex < timers.Count-1)
-        {
-            if (!timerRunning)
+            // Timers
+            if (timerIndex < timers.Count - 1)
             {
-                timerDelay = timers[timerIndex];
-                timer = Time.time + timerDelay;
-
-                timerRunning = true;
-            }
-            else
-            {
-                if (timer < Time.time)
+                if (!timerRunning)
                 {
-                    timerIndex++;
-                    print(timerIndex);
-                    SetScatterMode();
-                    timerRunning = false;
+                    timerDelay = timers[timerIndex];
+                    timer = Time.time + timerDelay;
+                    timerRunning = true;
+                }
+                else
+                {
+                    if (timer < Time.time)
+                    {
+                        timerIndex++;
+                        print(timerIndex);
+                        areGhostsChasing = !areGhostsChasing;
+                        SetScatterMode("normal", areGhostsChasing);
+                        timerRunning = false;
+                    }
                 }
             }
         }
+        else
+        {
+            if (ghostScaredTimer < Time.time)
+            {
+                areGhostsScared = false;
+                audio.loop = false;
+                SetScatterMode("normal", true);
+            }
+        }
+
     }
 
-    public void SetScatterMode()
+    public void SetScatterMode(string mode, bool isChasing)
     {
-        if (pinky != null) pinky.ToggleGhostMode();
-        if (inky != null) inky.ToggleGhostMode();
-        if (blinky != null) blinky.ToggleGhostMode();
-        if (clyde != null) clyde.ToggleGhostMode();
+        //if (pinky != null) pinky.ToggleGhostMode(mode);
+        //if (inky != null) inky.ToggleGhostMode(mode);
+        //if (blinky != null) blinky.ToggleGhostMode(mode);
+        //if (clyde != null) clyde.ToggleGhostMode(mode);
+        if (pinky != null) pinky.SetMode(mode, isChasing);
+        if (inky != null) inky.SetMode(mode, isChasing);
+        if (blinky != null) blinky.SetMode(mode, isChasing);
+        if (clyde != null) clyde.SetMode(mode, isChasing);
     }
+
+
 
     public void SetPinkyTarget(Vector3 targetPos)
     {

@@ -10,7 +10,7 @@ public class FirstPersonLook : MonoBehaviour
     [SerializeField]
     PlayerController playerController;
 
-    public float sensitivity = 2;
+    public float sensitivity = 32; //default 2
     public float smoothing = 1.5f;
 
     Vector2 velocity;
@@ -31,6 +31,7 @@ public class FirstPersonLook : MonoBehaviour
         // Lock the mouse cursor to the game screen.
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = false;
     }
 
     void Update()
