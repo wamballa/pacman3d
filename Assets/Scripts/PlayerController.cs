@@ -93,16 +93,18 @@ public class PlayerController : MonoBehaviour
                     journeyLength = Vector3.Distance(startPosition, targetPosition);
                     nextBlock = GetForwardBlock();
 
-                    audio.PlayOneShot(footsteps[footstepIndex], 1f);
-                    footstepIndex++;
-                    if (footstepIndex == footsteps.Length-1)
-                    {
-                        footstepIndex = 0;
-                    }
+                    PlayFootstep();
                     iAmMoving = true;
                 }
             }
         }
+    }
+    void PlayFootstep()
+    {
+        if (footsteps == null || footsteps.Length == 0) return;
+
+        audio.PlayOneShot(footsteps[footstepIndex], 1f);
+        footstepIndex = (footstepIndex + 1) % footsteps.Length;
     }
     void TeleportMe()
     {

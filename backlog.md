@@ -6,8 +6,8 @@ Status values: `Open`, `In Progress`, `Done`, `Blocked`
 | --- | --- | --- | --- | --- |
 | PAC-001 | Done | P1 | `Assets/Scripts/Ghost.cs` | Fix invalid `Vector3` null checks for Pinky/Inky chase targets. |
 | PAC-002 | Done | P1 | `Assets/Scripts/PlayerController.cs` | Remove runtime dependency on `UnityEditor`. |
-| PAC-003 | Open | P2 | `Assets/Scripts/EatPill.cs` | Make win/completion check include power pills and avoid scanning every frame. |
-| PAC-004 | Open | P3 | `Assets/Scripts/PlayerController.cs` | Fix footstep audio cycling so the final clip can play and empty arrays are safe. |
+| PAC-003 | Done | P2 | `Assets/Scripts/EatPill.cs` | Make win/completion check include power pills and avoid scanning every frame. |
+| PAC-004 | Done | P3 | `Assets/Scripts/PlayerController.cs` | Fix footstep audio cycling so the final clip can play and empty arrays are safe. |
 | PAC-005 | Done | P2 | Git / Unity project hygiene | Review the existing dirty working tree and decide what to keep, ignore, or discard before feature work piles up. |
 | PAC-006 | Open | P2 | Unity upgrade/project files | Review the remaining Unity 2022 to Unity 6000 project changes and decide whether to commit them as an upgrade or revert them. |
 | PAC-007 | Open | P3 | Git line endings | Add a Unity-focused `.gitattributes` file if line-ending churn continues to appear in asset diffs. |
