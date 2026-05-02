@@ -1,7 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using TMPro;
 
 public class Ghost : MonoBehaviour
 {
@@ -25,8 +24,8 @@ public class Ghost : MonoBehaviour
     float scaredSpeed = 3f;
     float rayCastLength = 1f;
 
-    private GameObject target;
     private Vector3 targetPos;
+    GhostTargetSelector targetSelector;
 
     // Mode variables
     private bool isChasemode = true;
@@ -73,6 +72,7 @@ public class Ghost : MonoBehaviour
     void Start()
     {
         ghostName = transform.name;
+        targetSelector = new GhostTargetSelector(ghostName, transform, player, scatterPoint, gameManager);
         anim = GetComponent<Animator>();
         if (anim == null) print("ERROR: missing animator");
         speed = initialSpeed;
@@ -91,60 +91,15 @@ public class Ghost : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        // isChaseMode = true ... chase ... change target to player
-        // isChaseMode = false .... scatter ... change target to scatter point
-        if (isChasemode)
-        {
-            //speed = initialSpeed;
-            switch (ghostName)
-            {
-                case "Pinky":
-                    if (!gameManager.TryGetPinkyTarget(out targetPos))
-                    {
-                        targetPos = player.transform.position;
-                    }
-                    Debug.DrawLine(transform.position, targetPos, Color.magenta, 0.1f);
-                    break;
-                case "Blinky":
-                    targetPos = player.transform.position;
-                    Debug.DrawLine(transform.position, targetPos, Color.red, 0.1f);
-                    break;
-                case "Inky":
-                    if (!gameManager.TryGetInkyTarget(out targetPos))
-                    {
-                        targetPos = player.transform.position;
-                    }
-                    Debug.DrawLine(transform.position, targetPos, Color.cyan, 0.1f);
-                    break;
-                case "Clyde":
-                    float distanceToPlayer = Vector3.Distance(
-                        transform.position, player.transform.position);
-                    //Debug.Log("Clyde distance = " + distanceToPlayer);
-                    if (Mathf.Abs(distanceToPlayer) <= 8f)
-                    {
-                        targetPos = scatterPoint.transform.position;
-                        Debug.DrawLine(transform.position, targetPos,
-                            Color.yellow, 0.1f);
-                    }
-                    else
-                    {
-                        targetPos = player.transform.position;
-                        Debug.DrawLine(transform.position, targetPos,
-                            Color.yellow, 0.1f);
-                    }
-                    break;
-                case null:
-                    print("ERROR; no ghost found");
-                    break;
-            }
-        }
-        else
-        {
-            targetPos = scatterPoint.transform.position;
-            //speed = initialSpeed;
-            Debug.DrawLine(transform.position, targetPos, Color.red, 0.1f);
-        }
+        GhostTarget ghostTarget = targetSelector.GetTarget(isChasemode);
+        targetPos = ghostTarget.Position;
+        Debug.DrawLine(transform.position, targetPos, ghostTarget.DebugColor, 0.1f);
 
+        UpdateMovement();
+    }
+
+    void UpdateMovement()
+    {
         if (hasNextBlock == false)
         {
             nextBlock = GetForwardBlock();
@@ -742,5 +697,101 @@ public class Ghost : MonoBehaviour
     {
         Vector3 offsetStart = transform.position + transform.up / 2;
         Gizmos.DrawRay(offsetStart, transform.forward);
+    }
+}
+
+struct GhostTarget
+{
+    public Vector3 Position;
+    public Color DebugColor;
+
+    public GhostTarget(Vector3 position, Color debugColor)
+    {
+        Position = position;
+        DebugColor = debugColor;
+    }
+}
+
+class GhostTargetSelector
+{
+    const float ClydeScatterDistance = 8f;
+
+    readonly string ghostName;
+    readonly Transform ghostTransform;
+    readonly GameObject player;
+    readonly GameObject scatterPoint;
+    readonly GameManager gameManager;
+
+    public GhostTargetSelector(
+        string ghostName,
+        Transform ghostTransform,
+        GameObject player,
+        GameObject scatterPoint,
+        GameManager gameManager)
+    {
+        this.ghostName = ghostName;
+        this.ghostTransform = ghostTransform;
+        this.player = player;
+        this.scatterPoint = scatterPoint;
+        this.gameManager = gameManager;
+    }
+
+    public GhostTarget GetTarget(bool isChaseMode)
+    {
+        if (!isChaseMode)
+        {
+            return new GhostTarget(scatterPoint.transform.position, Color.red);
+        }
+
+        switch (ghostName)
+        {
+            case "Pinky":
+                return GetPinkyTarget();
+            case "Blinky":
+                return new GhostTarget(player.transform.position, Color.red);
+            case "Inky":
+                return GetInkyTarget();
+            case "Clyde":
+                return GetClydeTarget();
+            default:
+                Debug.LogWarning("Unknown ghost target selector: " + ghostName);
+                return new GhostTarget(player.transform.position, Color.white);
+        }
+    }
+
+    GhostTarget GetPinkyTarget()
+    {
+        Vector3 targetPos;
+        if (!gameManager.TryGetPinkyTarget(out targetPos))
+        {
+            targetPos = player.transform.position;
+        }
+
+        return new GhostTarget(targetPos, Color.magenta);
+    }
+
+    GhostTarget GetInkyTarget()
+    {
+        Vector3 targetPos;
+        if (!gameManager.TryGetInkyTarget(out targetPos))
+        {
+            targetPos = player.transform.position;
+        }
+
+        return new GhostTarget(targetPos, Color.cyan);
+    }
+
+    GhostTarget GetClydeTarget()
+    {
+        float distanceToPlayer = Vector3.Distance(
+            ghostTransform.position,
+            player.transform.position);
+
+        if (Mathf.Abs(distanceToPlayer) <= ClydeScatterDistance)
+        {
+            return new GhostTarget(scatterPoint.transform.position, Color.yellow);
+        }
+
+        return new GhostTarget(player.transform.position, Color.yellow);
     }
 }

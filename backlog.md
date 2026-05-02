@@ -11,8 +11,10 @@ Status values: `Open`, `In Progress`, `Done`, `Blocked`
 | PAC-005 | Done | P2 | Git / Unity project hygiene | Review the existing dirty working tree and decide what to keep, ignore, or discard before feature work piles up. |
 | PAC-006 | Done | P2 | Unity upgrade/project files | Review the remaining Unity 2022 to Unity 6000 project changes and decide whether to commit them as an upgrade or revert them. |
 | PAC-007 | Open | P3 | Git line endings | Add a Unity-focused `.gitattributes` file if line-ending churn continues to appear in asset diffs. |
-| PAC-008 | Open | P2 | `Assets/Scripts/Ghost.cs` | Refactor `Ghost` into separate targeting, movement, and maze navigation responsibilities after `PAC-002`. |
+| PAC-008 | Done | P2 | `Assets/Scripts/Ghost.cs` | Extract ghost target selection from `Ghost.Update` and isolate the movement update loop. |
 | PAC-009 | Open | P3 | Unity 6000 / URP | Investigate the Render Graph compatibility mode warning and disable compatibility mode only after confirming the scene renders correctly. |
+| PAC-010 | Open | P2 | `Assets/Scripts/Ghost.cs` | Refactor the maze navigation and turn-resolution logic out of `Ghost` after a play-test baseline. |
+| PAC-011 | Open | P3 | C# warnings | Clean up existing C# warnings from hidden inherited members, unreachable `break` statements, and unused fields. |
 
 ## Notes
 
