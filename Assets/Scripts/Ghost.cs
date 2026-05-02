@@ -13,6 +13,7 @@ public class Ghost : MonoBehaviour
     // Reference variables
     public GameObject player;
     public GameObject scatterPoint;
+    public GhostHome ghostHome;
     public GameManager gameManager;
 
     // Movement variables
@@ -30,6 +31,7 @@ public class Ghost : MonoBehaviour
 
     // Mode variables
     private bool isChasemode = true;
+    private bool isScaredMode;
 
     // initial settings.
     Vector3 initialPosition;
@@ -41,13 +43,14 @@ public class Ghost : MonoBehaviour
     void Start()
     {
         ghostName = transform.name;
-        targetSelector = new GhostTargetSelector(ghostName, transform, player, scatterPoint, gameManager);
+        targetSelector = new GhostTargetSelector(ghostName, transform, player, scatterPoint, ghostHome, gameManager);
         turnResolver = new GhostTurnResolver(transform);
         anim = GetComponent<Animator>();
         if (anim == null) print("ERROR: missing animator");
         speed = initialSpeed;
-        initialPosition = transform.position;
+        initialPosition = GetHomePosition();
         initialRotation = transform.rotation;
+        transform.position = initialPosition;
     }
 
     public void Reset()
@@ -55,13 +58,15 @@ public class Ghost : MonoBehaviour
         transform.position = initialPosition;
         transform.rotation = initialRotation;
         hasNextBlock = false;
+        canMove = false;
+        nextBlock = null;
         SetMode("normal", true);
 
     }
     // Update is called once per frame
     void Update()
     {
-        GhostTarget ghostTarget = targetSelector.GetTarget(isChasemode);
+        GhostTarget ghostTarget = targetSelector.GetTarget(isChasemode, isScaredMode);
         targetPos = ghostTarget.Position;
         Debug.DrawLine(transform.position, targetPos, ghostTarget.DebugColor, 0.1f);
 
@@ -158,6 +163,7 @@ public class Ghost : MonoBehaviour
     public void SetMode(string animation, bool isChasing)
     {
         isChasemode = isChasing;
+        isScaredMode = animation == "scared";
         if (animation == "scared")
         {
             anim.SetBool("isChaseMode", false);
@@ -168,6 +174,16 @@ public class Ghost : MonoBehaviour
             anim.SetBool("isChaseMode", true);
             speed = initialSpeed;
         }
+    }
+
+    Vector3 GetHomePosition()
+    {
+        if (ghostHome != null)
+        {
+            return ghostHome.transform.position;
+        }
+
+        return transform.position;
     }
 
     private void OnDrawGizmos()
@@ -197,24 +213,33 @@ class GhostTargetSelector
     readonly Transform ghostTransform;
     readonly GameObject player;
     readonly GameObject scatterPoint;
+    readonly GhostHome ghostHome;
     readonly GameManager gameManager;
+    bool missingGhostHomeWarningShown;
 
     public GhostTargetSelector(
         string ghostName,
         Transform ghostTransform,
         GameObject player,
         GameObject scatterPoint,
+        GhostHome ghostHome,
         GameManager gameManager)
     {
         this.ghostName = ghostName;
         this.ghostTransform = ghostTransform;
         this.player = player;
         this.scatterPoint = scatterPoint;
+        this.ghostHome = ghostHome;
         this.gameManager = gameManager;
     }
 
-    public GhostTarget GetTarget(bool isChaseMode)
+    public GhostTarget GetTarget(bool isChaseMode, bool isScaredMode)
     {
+        if (isScaredMode)
+        {
+            return GetScaredTarget();
+        }
+
         if (!isChaseMode)
         {
             return new GhostTarget(scatterPoint.transform.position, Color.red);
@@ -270,6 +295,22 @@ class GhostTargetSelector
         }
 
         return new GhostTarget(player.transform.position, Color.yellow);
+    }
+
+    GhostTarget GetScaredTarget()
+    {
+        if (ghostHome != null)
+        {
+            return new GhostTarget(ghostHome.transform.position, Color.red);
+        }
+
+        if (!missingGhostHomeWarningShown)
+        {
+            Debug.LogWarning("GhostHome is not assigned for " + ghostName + ". Falling back to scatter point.");
+            missingGhostHomeWarningShown = true;
+        }
+
+        return new GhostTarget(scatterPoint.transform.position, Color.red);
     }
 }
 enum GhostBlockType
