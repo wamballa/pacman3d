@@ -887,11 +887,11 @@ PlayerSettings:
     m_VersionName: 
   apiCompatibilityLevel: 6
   activeInputHandler: 0
-  cloudProjectId: 0f56ec32-f633-42e1-b44a-af10fffb2b5e
+  cloudProjectId: 79ed9f48-f161-4c7f-bcd5-4ca91738b57a
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: 
-  organizationId: 
+  projectName: pacman3d-video
+  organizationId: steve-744784
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
   playerDataPath: 
