@@ -84,6 +84,7 @@ public class Ghost : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (gameManager != null && gameManager.IsRoundMovementPaused()) return;
         if (!isReleasedFromHome) return;
 
         GhostTarget ghostTarget = targetSelector.GetTarget(isChasemode, isScaredMode);

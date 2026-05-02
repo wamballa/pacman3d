@@ -79,7 +79,7 @@ public class PlayerController : MonoBehaviour
     {
         bool forward = Input.GetAxisRaw("Vertical") > 0;
 
-        if (gameManager.PlayerWasHit()) return;
+        if (gameManager.IsRoundMovementPaused()) return;
         
         if (forward)
         {

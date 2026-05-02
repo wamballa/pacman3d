@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using TMPro;
+using UnityEngine.UI;
 
 // https://gameinternals.com/understanding-pac-man-ghost-behavior#:~:text=The%20purpose%20of%20the%20game%20is%20very%20simple,four%20ghosts%20that%20pursue%20Pac-Man%20through%20the%20maze.
 
@@ -12,6 +14,11 @@ public class GameManager : MonoBehaviour
     public AudioClip gameStartMusic;
     public AudioClip scatter;
     public AudioClip backgroundMusic;
+
+    [Header("Round Polish")]
+    public TMP_Text countdownText;
+    public float startCountdownSeconds = 3f;
+    public float deathPauseSeconds = 1.25f;
 
     // Reference variables
     public Ghost pinky;
@@ -50,16 +57,21 @@ public class GameManager : MonoBehaviour
     int lives = 3;
     public GameObject[] lifeImage;
     bool playerWasHit;
+    bool roundIsStarting;
+    bool deathPauseActive;
 
     public void PlayerHit()
     {
+        if (playerWasHit) return;
+
+        playerWasHit = true;
+        deathPauseActive = true;
         lives--;
         if (lives > 0)
         {
             // remove lives
             lifeImage[lives].SetActive(false);
 
-            playerWasHit = true;
             StartCoroutine(ResetPlayer());
         }
         else
@@ -70,18 +82,22 @@ public class GameManager : MonoBehaviour
     }
     IEnumerator ResetPlayer()
     {
-        yield return new WaitForSeconds(3f);
-        playerWasHit = false;
-        audio.PlayOneShot(gameStartMusic, 0.6f);
+        yield return new WaitForSeconds(deathPauseSeconds);
+        deathPauseActive = false;
         playerController.ResetPlayer();
+        StartCoroutine(StartRound());
     }
     public bool PlayerWasHit()
     {
         return playerWasHit;
     }
+    public bool IsRoundMovementPaused()
+    {
+        return playerWasHit || roundIsStarting || deathPauseActive;
+    }
     IEnumerator GotoMenuScene()
     {
-        yield return new WaitForSeconds(3f);
+        yield return new WaitForSeconds(deathPauseSeconds);
         SceneManager.LoadScene(0);
     }
     public void SetGhostsScared()
@@ -121,13 +137,14 @@ public class GameManager : MonoBehaviour
         //timers.Add(1);
         //timers.Add(1);
 
-        audio.PlayOneShot(gameStartMusic, 0.6f);
-        BeginGhostReleaseSchedule();
+        StartCoroutine(StartRound());
     }
 
     // Update is called once per frame
     void Update()
     {
+        if (IsRoundMovementPaused()) return;
+
         if (!areGhostsScared)
         {
             // Timers
@@ -185,6 +202,68 @@ public class GameManager : MonoBehaviour
 
         HoldGhostsAtHome();
         ghostReleaseRoutine = StartCoroutine(ReleaseGhostsFromHome());
+    }
+
+    IEnumerator StartRound()
+    {
+        roundIsStarting = true;
+        playerWasHit = false;
+        HoldGhostsAtHome();
+
+        int countdown = Mathf.CeilToInt(Mathf.Max(0f, startCountdownSeconds));
+        while (countdown > 0)
+        {
+            SetCountdownText(countdown.ToString());
+            yield return new WaitForSeconds(1f);
+            countdown--;
+        }
+
+        SetCountdownText("GO");
+        audio.PlayOneShot(gameStartMusic, 0.6f);
+        yield return new WaitForSeconds(0.5f);
+        SetCountdownText("");
+
+        roundIsStarting = false;
+        BeginGhostReleaseSchedule();
+    }
+
+    void SetCountdownText(string message)
+    {
+        if (countdownText == null)
+        {
+            CreateCountdownText();
+        }
+
+        if (countdownText == null) return;
+
+        countdownText.text = message;
+        countdownText.gameObject.SetActive(!string.IsNullOrEmpty(message));
+    }
+
+    void CreateCountdownText()
+    {
+        GameObject canvasObject = new GameObject("RoundCountdownCanvas");
+        Canvas canvas = canvasObject.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 100;
+        canvasObject.AddComponent<CanvasScaler>();
+        canvasObject.AddComponent<GraphicRaycaster>();
+
+        GameObject textObject = new GameObject("RoundCountdownText");
+        textObject.transform.SetParent(canvasObject.transform, false);
+
+        TextMeshProUGUI text = textObject.AddComponent<TextMeshProUGUI>();
+        text.alignment = TextAlignmentOptions.Center;
+        text.color = new Color(1f, 0.86f, 0.24f, 1f);
+        text.fontSize = 96f;
+
+        RectTransform rectTransform = text.rectTransform;
+        rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+        rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        rectTransform.anchoredPosition = Vector2.zero;
+        rectTransform.sizeDelta = new Vector2(320f, 140f);
+
+        countdownText = text;
     }
 
     void HoldGhostsAtHome()

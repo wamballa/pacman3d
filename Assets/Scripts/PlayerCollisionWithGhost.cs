@@ -30,7 +30,7 @@ public class PlayerCollisionWithGhost : MonoBehaviour
                 if (ghostScript != null)
                 {
                     ghostScript.Reset();
-                    gameObject.GetComponent<EatPill>().UpdateScore(100);
+                    gameObject.GetComponent<EatPill>().UpdateScore(100, other.transform.position);
                 }
             }
             else
