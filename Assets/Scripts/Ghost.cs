@@ -32,6 +32,7 @@ public class Ghost : MonoBehaviour
     // Mode variables
     private bool isChasemode = true;
     private bool isScaredMode;
+    private bool isReleasedFromHome;
 
     // initial settings.
     Vector3 initialPosition;
@@ -40,7 +41,7 @@ public class Ghost : MonoBehaviour
     public LayerMask layerMask;
 
     // Start is called before the first frame update
-    void Start()
+    void Awake()
     {
         ghostName = transform.name;
         targetSelector = new GhostTargetSelector(ghostName, transform, player, scatterPoint, ghostHome, gameManager);
@@ -51,21 +52,40 @@ public class Ghost : MonoBehaviour
         initialPosition = GetHomePosition();
         initialRotation = transform.rotation;
         transform.position = initialPosition;
+        HoldAtHome();
     }
 
     public void Reset()
+    {
+        ResetToHome(true);
+    }
+
+    public void HoldAtHome()
+    {
+        ResetToHome(false);
+    }
+
+    public void ReleaseFromHome()
+    {
+        isReleasedFromHome = true;
+    }
+
+    void ResetToHome(bool releasedFromHome)
     {
         transform.position = initialPosition;
         transform.rotation = initialRotation;
         hasNextBlock = false;
         canMove = false;
         nextBlock = null;
+        isReleasedFromHome = releasedFromHome;
         SetMode("normal", true);
 
     }
     // Update is called once per frame
     void Update()
     {
+        if (!isReleasedFromHome) return;
+
         GhostTarget ghostTarget = targetSelector.GetTarget(isChasemode, isScaredMode);
         targetPos = ghostTarget.Position;
         Debug.DrawLine(transform.position, targetPos, ghostTarget.DebugColor, 0.1f);

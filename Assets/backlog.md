@@ -6,7 +6,6 @@ Status values: `Open`, `In Progress`, `Done`, `Blocked`
 
 | ID | Status | Priority | Area | Task |
 | --- | --- | --- | --- | --- |
-| PAC-014 | Open | P2 | Ghost release timing | Add staggered ghost release from home after game start, with Blinky leaving first and the others following on simple timers or score thresholds. |
 | PAC-015 | Open | P2 | Frightened mode readability | Improve scared-mode feedback with clearer visuals/audio, optional timeout blinking, and readable return-home behavior. |
 | PAC-016 | Open | P3 | HUD polish | Improve gameplay window readability by aligning score/lives, reducing rear-view text overlap, and polishing minimap/rear-view frames. |
 | PAC-017 | Open | P3 | Gameplay juice | Add polish moments such as pellet pickup variation, ghost-eaten score popup, death pause, and start-round countdown. |
@@ -32,6 +31,7 @@ Status values: `Open`, `In Progress`, `Done`, `Blocked`
 | PAC-008 | Done | P2 | `Assets/Scripts/Ghost.cs` | Extract ghost target selection from `Ghost.Update` and isolate the movement update loop. |
 | PAC-010 | Done | P2 | `Assets/Scripts/Ghost.cs` | Extract maze navigation and turn-resolution logic from `Ghost` into `GhostTurnResolver`. |
 | PAC-013 | Done | P1 | Ghost home behavior | Add a shared `GhostHome` marker so ghosts start from home and frightened ghosts target home until scared mode ends or they reset. |
+| PAC-014 | Done | P2 | Ghost release timing | Add staggered ghost release from home after game start, with Blinky leaving first and the others following on simple timers or score thresholds. |
 
 ## Notes
 

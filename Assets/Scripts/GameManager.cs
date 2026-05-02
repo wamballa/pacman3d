@@ -18,6 +18,14 @@ public class GameManager : MonoBehaviour
     public Ghost blinky;
     public Ghost inky;
     public Ghost clyde;
+
+    [Header("Ghost Release Timing")]
+    public float blinkyReleaseDelay = 0f;
+    public float pinkyReleaseDelay = 3f;
+    public float inkyReleaseDelay = 7f;
+    public float clydeReleaseDelay = 12f;
+
+    Coroutine ghostReleaseRoutine;
     // Targets
     [HideInInspector] public Vector3 pinkyTargetPos;
     [HideInInspector] public Vector3 inkyTargetPos;
@@ -114,6 +122,7 @@ public class GameManager : MonoBehaviour
         //timers.Add(1);
 
         audio.PlayOneShot(gameStartMusic, 0.6f);
+        BeginGhostReleaseSchedule();
     }
 
     // Update is called once per frame
@@ -165,6 +174,48 @@ public class GameManager : MonoBehaviour
         if (inky != null) inky.SetMode(mode, isChasing);
         if (blinky != null) blinky.SetMode(mode, isChasing);
         if (clyde != null) clyde.SetMode(mode, isChasing);
+    }
+
+    void BeginGhostReleaseSchedule()
+    {
+        if (ghostReleaseRoutine != null)
+        {
+            StopCoroutine(ghostReleaseRoutine);
+        }
+
+        HoldGhostsAtHome();
+        ghostReleaseRoutine = StartCoroutine(ReleaseGhostsFromHome());
+    }
+
+    void HoldGhostsAtHome()
+    {
+        if (blinky != null) blinky.HoldAtHome();
+        if (pinky != null) pinky.HoldAtHome();
+        if (inky != null) inky.HoldAtHome();
+        if (clyde != null) clyde.HoldAtHome();
+    }
+
+    IEnumerator ReleaseGhostsFromHome()
+    {
+        yield return ReleaseGhostAfterDelay(blinky, blinkyReleaseDelay);
+        yield return ReleaseGhostAfterDelay(pinky, Mathf.Max(0f, pinkyReleaseDelay - blinkyReleaseDelay));
+        yield return ReleaseGhostAfterDelay(inky, Mathf.Max(0f, inkyReleaseDelay - pinkyReleaseDelay));
+        yield return ReleaseGhostAfterDelay(clyde, Mathf.Max(0f, clydeReleaseDelay - inkyReleaseDelay));
+        ghostReleaseRoutine = null;
+    }
+
+    IEnumerator ReleaseGhostAfterDelay(Ghost ghost, float delay)
+    {
+        float clampedDelay = Mathf.Max(0f, delay);
+        if (clampedDelay > 0f)
+        {
+            yield return new WaitForSeconds(clampedDelay);
+        }
+
+        if (ghost != null)
+        {
+            ghost.ReleaseFromHome();
+        }
     }
 
 
