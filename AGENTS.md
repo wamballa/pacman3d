@@ -11,6 +11,8 @@ task-driven inspection over broad repository review.
   when the current task depends on them.
 - Treat `Assets/Mini First Person Controller/` as third-party/imported code unless
   the task specifically points there.
+- Do not manually edit `.meta` files. Let Unity create and maintain them unless a
+  task explicitly requires metadata repair.
 
 ## Allowed Context Outside Assets
 
