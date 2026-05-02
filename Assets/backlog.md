@@ -6,9 +6,9 @@ Status values: `Open`, `In Progress`, `Done`, `Blocked`
 
 | ID | Status | Priority | Area | Task |
 | --- | --- | --- | --- | --- |
-| PAC-010 | Open | P2 | `Assets/Scripts/Ghost.cs` | Refactor the maze navigation and turn-resolution logic out of `Ghost` after a play-test baseline. |
 | PAC-009 | Open | P3 | Unity 6000 / URP | Investigate the Render Graph compatibility mode warning and disable compatibility mode only after confirming the scene renders correctly. |
 | PAC-007 | Open | P3 | Git line endings | Add a Unity-focused `.gitattributes` file if line-ending churn continues to appear in asset diffs. |
+| PAC-011 | Open | P3 | C# warnings | Clean up full rebuild warnings from hidden inherited members, unreachable `break` statements, and unused fields. |
 
 ## WIP
 
@@ -26,7 +26,7 @@ Status values: `Open`, `In Progress`, `Done`, `Blocked`
 | PAC-005 | Done | P2 | Git / Unity project hygiene | Review the existing dirty working tree and decide what to keep, ignore, or discard before feature work piles up. |
 | PAC-006 | Done | P2 | Unity upgrade/project files | Review the remaining Unity 2022 to Unity 6000 project changes and decide whether to commit them as an upgrade or revert them. |
 | PAC-008 | Done | P2 | `Assets/Scripts/Ghost.cs` | Extract ghost target selection from `Ghost.Update` and isolate the movement update loop. |
-| PAC-011 | Done | P3 | C# warnings | Verify the C# project builds without warnings after the Unity 6000 baseline. |
+| PAC-010 | Done | P2 | `Assets/Scripts/Ghost.cs` | Extract maze navigation and turn-resolution logic from `Ghost` into `GhostTurnResolver`. |
 
 ## Notes
 
@@ -35,4 +35,4 @@ Status values: `Open`, `In Progress`, `Done`, `Blocked`
 - After each completed backlog story, create a Git commit with a meaningful message that references the task ID.
 - `PAC-005` stopped tracking local `.plastic/` and `UserSettings/` metadata, and added ignore rules so new local files there stay out of Git.
 - `PAC-006` commits the Unity 6000 / URP 17 upgrade baseline. `PAC-009` remains open for the Render Graph compatibility warning.
-- `PAC-011` was closed after `dotnet build .\Assembly-CSharp.csproj --no-restore` reported `0 Warning(s), 0 Error(s)`.
+- `PAC-011` was reopened after the `PAC-010` rebuild showed existing warning noise from generated Unity project files.

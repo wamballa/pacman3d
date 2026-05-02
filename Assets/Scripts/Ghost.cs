@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -26,6 +26,7 @@ public class Ghost : MonoBehaviour
 
     private Vector3 targetPos;
     GhostTargetSelector targetSelector;
+    GhostTurnResolver turnResolver;
 
     // Mode variables
     private bool isChasemode = true;
@@ -34,38 +35,6 @@ public class Ghost : MonoBehaviour
     Vector3 initialPosition;
     Quaternion initialRotation;
 
-    // Constants
-    enum Direction
-    {
-        up,
-        down,
-        left,
-        right
-    }
-    //Direction direction = Direction.right;
-    // Rotations
-    Quaternion upDirection = Quaternion.Euler(0, 0, 0);
-    Quaternion downDirection = Quaternion.Euler(0, -180, 0);
-    Quaternion leftDirection = Quaternion.Euler(0, -90, 0);
-    Quaternion rightDirection = Quaternion.Euler(0, 90, 0);
-    // Types of block
-    private enum BlockType
-    {
-        none,
-        upRight,
-        upLeft,
-        downRight,
-        downLeft,
-        leftUpDown,
-        rightUpDown,
-        leftRightDown,
-        leftRightUp,
-        cross,
-        reverse,
-        leftRight
-    }
-    BlockType nextBlockType;
-
     public LayerMask layerMask;
 
     // Start is called before the first frame update
@@ -73,6 +42,7 @@ public class Ghost : MonoBehaviour
     {
         ghostName = transform.name;
         targetSelector = new GhostTargetSelector(ghostName, transform, player, scatterPoint, gameManager);
+        turnResolver = new GhostTurnResolver(transform);
         anim = GetComponent<Animator>();
         if (anim == null) print("ERROR: missing animator");
         speed = initialSpeed;
@@ -86,7 +56,7 @@ public class Ghost : MonoBehaviour
         transform.rotation = initialRotation;
         hasNextBlock = false;
         SetMode("normal", true);
-        
+
     }
     // Update is called once per frame
     void Update()
@@ -135,483 +105,8 @@ public class Ghost : MonoBehaviour
 
     public void HandleRoatationsBasedOnPlayerPosition(GameObject nextBlock)
     {
-        // Rotates gameobject based on 
-        nextBlockType = GetNextBlockType(nextBlock);
-
-        // LEFT RIGHT ONLY
-        if (nextBlockType == BlockType.leftRight)
-        {
-            //print("Coming right");
-            // Get next block in a direction
-            float tile1DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
-            float tile2DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
-
-            if (tile1DistToTarget < tile2DistToTarget)
-            {
-                transform.eulerAngles = leftDirection.eulerAngles;
-            }
-            else
-            {
-                transform.eulerAngles = rightDirection.eulerAngles;
-            }
-        }
-
-        // REVERSE BLOCK
-        if (nextBlockType ==BlockType.reverse)
-        {
-            if (transform.eulerAngles == leftDirection.eulerAngles)
-            {
-                transform.eulerAngles = rightDirection.eulerAngles;
-            }
-            else if (transform.eulerAngles == rightDirection.eulerAngles)
-            {
-                transform.eulerAngles = leftDirection.eulerAngles;
-            }
-        }
-
-        // STANDARD BLOCKS
-        if (nextBlockType == BlockType.upRight)
-        {
-            if (transform.eulerAngles == leftDirection.eulerAngles)
-            {
-                transform.eulerAngles = upDirection.eulerAngles;
-            }
-            else if (transform.eulerAngles == downDirection.eulerAngles)
-            {
-                transform.eulerAngles = rightDirection.eulerAngles;
-            }
-        }
-
-        if (nextBlockType == BlockType.upLeft)
-        {
-            if (transform.eulerAngles == rightDirection.eulerAngles)
-            {
-                transform.eulerAngles = upDirection.eulerAngles;
-            }
-            else if (transform.eulerAngles == downDirection.eulerAngles)
-            {
-                transform.eulerAngles = leftDirection.eulerAngles;
-            }
-        }
-
-        if (nextBlockType == BlockType.downLeft)
-        {
-
-            if (transform.eulerAngles == rightDirection.eulerAngles)
-            {
-                transform.eulerAngles = downDirection.eulerAngles;
-            }
-            if (transform.eulerAngles == upDirection.eulerAngles)
-            {
-                transform.eulerAngles = leftDirection.eulerAngles;
-            }
-        }
-
-        if (nextBlockType == BlockType.downRight)
-        {
-            if (transform.eulerAngles == leftDirection.eulerAngles)
-            {
-                transform.eulerAngles = downDirection.eulerAngles;
-            }
-            if (transform.eulerAngles == upDirection.eulerAngles)
-            {
-                transform.eulerAngles = rightDirection.eulerAngles;
-            }
-        }
-
-        // DECISION BLOCKs
-        // ┤ done
-        // ╞ done
-        // ╤ done
-        // ╨  done
-        // ╬ done
-
-        // DECISION BLOCK - LEFT UP DOWN ┤
-        if (nextBlockType == BlockType.leftUpDown)
-        {
-            //print("GHOST - next block = " + nextBlock.tag);
-
-            // COMING RIGHT ┤
-            if (transform.eulerAngles == rightDirection.eulerAngles)
-            {
-
-                // Get neighbour blocks 
-                float tile1DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
-                float tile2DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
-
-                if (tile1DistToTarget < tile2DistToTarget)
-                {
-                    transform.eulerAngles = upDirection.eulerAngles;
-                }
-                else
-                {
-                    transform.eulerAngles = downDirection.eulerAngles;
-                }
-            }
-            // COMING UP ┤
-            else if (transform.eulerAngles == upDirection.eulerAngles)
-            {
-                // Get next block in a direction
-                float forwardDistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
-                float westDistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
-
-                if (forwardDistToTarget < westDistToTarget)
-                {
-                    transform.eulerAngles = upDirection.eulerAngles;
-                }
-                else
-                {
-                    transform.eulerAngles = leftDirection.eulerAngles;
-                }
-            }
-            // COMING DOWN ┤
-            //else if (transform.eulerAngles == downDirection.eulerAngles)
-            else if (transform.eulerAngles == downDirection.eulerAngles)
-            {
-                //print("Coming down    ");
-                // Get next block in a direction
-                float tile1DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
-                float tile2DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
-
-                if (tile1DistToTarget < tile2DistToTarget)
-                {
-                    transform.eulerAngles = downDirection.eulerAngles;
-                }
-                else
-                {
-                    transform.eulerAngles = leftDirection.eulerAngles;
-                }
-            }
-        }
-
-        // DECISION BLOCK - RIGHT LEFT DOWN ╤
-        else if (nextBlockType == BlockType.leftRightDown)
-        {
-            // COMING RIGHT ╤
-            if (transform.eulerAngles == rightDirection.eulerAngles)
-            {
-
-                // Get neighbour blocks 
-                float tile1DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
-                float tile2DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
-
-                if (tile1DistToTarget < tile2DistToTarget)
-                {
-                    transform.eulerAngles = rightDirection.eulerAngles;
-                }
-                else
-                {
-                    transform.eulerAngles = downDirection.eulerAngles;
-                }
-            }
-            // COMING UP ╤
-            else if (transform.eulerAngles == upDirection.eulerAngles)
-            {
-                // print("Coming up");
-                // Get next block in a direction
-                float tile1DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
-                float tile2DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
-
-                if (tile1DistToTarget < tile2DistToTarget)
-                {
-                    transform.eulerAngles = rightDirection.eulerAngles;
-                }
-                else
-                {
-                    transform.eulerAngles = leftDirection.eulerAngles;
-                }
-            }
-            // COMING LEFT ╤
-            else if (transform.eulerAngles == leftDirection.eulerAngles)
-            {
-                //print("Coming left");
-                // Get next block in a direction
-                float tile1DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
-                float tile2DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
-
-                if (tile1DistToTarget < tile2DistToTarget)
-                {
-                    transform.eulerAngles = leftDirection.eulerAngles;
-                }
-                else
-                {
-                    transform.eulerAngles = downDirection.eulerAngles;
-                }
-            }
-        }
-
-        // DECISION BLOCK - RIGHT UP DOWN ╞ 
-        else if (nextBlockType == BlockType.rightUpDown)
-        {
-            // Coming Up ╞ 
-            if (transform.eulerAngles == upDirection.eulerAngles)
-            {
-                //print("Coming up");
-                // Get next block in a direction
-                float tile1DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
-                float tile2DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
-
-                if (tile1DistToTarget < tile2DistToTarget)
-                {
-                    transform.eulerAngles = rightDirection.eulerAngles;
-                }
-                else
-                {
-                    transform.eulerAngles = upDirection.eulerAngles;
-                }
-            }
-            // Coming down ╞
-            else if (transform.eulerAngles == downDirection.eulerAngles)
-            {
-                //print("Coming down");
-                // Get next block in a direction
-                float tile1DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
-                float tile2DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
-                //print("Coming down");
-
-                if (tile1DistToTarget < tile2DistToTarget)
-                {
-                    //print("Coming down");
-                    transform.eulerAngles = rightDirection.eulerAngles;
-                }
-                else
-                {
-                    transform.eulerAngles = downDirection.eulerAngles;
-                }
-            }
-            // Coming left ╞
-            else if (transform.eulerAngles == leftDirection.eulerAngles)
-            {
-                // Get next block
-                //print("Coming left");
-                float tile1DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
-                float tile2DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
-
-                if (tile1DistToTarget < tile2DistToTarget)
-                {
-                    transform.eulerAngles = downDirection.eulerAngles;
-                }
-                else
-                {
-                    transform.eulerAngles = upDirection.eulerAngles;
-                }
-            }
-        }
-
-        // DECISION BLOCK - LEFT RIGHT UP ╨
-        else if (nextBlockType == BlockType.leftRightUp)
-        {
-            // Coming down ╨
-            if (transform.eulerAngles == downDirection.eulerAngles)
-            {
-                //print("Coming down");
-                // Get next block in a direction
-                float tile1DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
-                float tile2DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
-
-                if (tile1DistToTarget < tile2DistToTarget)
-                {
-                    transform.eulerAngles = rightDirection.eulerAngles;
-                }
-                else
-                {
-                    transform.eulerAngles = leftDirection.eulerAngles;
-                }
-            }
-            // Coming down ╨
-            else if (transform.eulerAngles == leftDirection.eulerAngles)
-            {
-                //print("Coming left");
-                // Get next block in a direction
-                float tile1DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
-                float tile2DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
-
-                if (tile1DistToTarget < tile2DistToTarget)
-                {
-                    transform.eulerAngles = upDirection.eulerAngles;
-                }
-                else
-                {
-                    transform.eulerAngles = leftDirection.eulerAngles;
-                }
-            }
-            // Coming right ╨
-            else if (transform.eulerAngles == rightDirection.eulerAngles)
-            {
-                //print("Coming right");
-                // Get next block in a direction
-                float tile1DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
-                float tile2DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
-
-                if (tile1DistToTarget < tile2DistToTarget)
-                {
-                    transform.eulerAngles = upDirection.eulerAngles;
-                }
-                else
-                {
-                    transform.eulerAngles = rightDirection.eulerAngles;
-                }
-            }
-
-        }
-
-        // DECISION BLOCK - CROSS ╬
-        else if (nextBlockType == BlockType.cross)
-        {
-            //print("=>>>>>> CROSS ");
-            // Coming down ╬
-            if (transform.eulerAngles == downDirection.eulerAngles)
-            {
-
-                // Get next block in a direction
-                float tile1DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
-                float tile2DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
-                float tile3DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
-
-                float min = Mathf.Min(Mathf.Min(tile1DistToTarget, tile2DistToTarget), tile3DistToTarget);
-
-                if (tile1DistToTarget == min)
-                {
-                    transform.eulerAngles = rightDirection.eulerAngles;
-                }
-                else if (tile2DistToTarget == min)
-                {
-                    transform.eulerAngles = leftDirection.eulerAngles;
-                }
-                else if (tile3DistToTarget == min)
-                {
-                    transform.eulerAngles = downDirection.eulerAngles;
-                }
-            }
-            // Coming up ╬
-            else if (transform.eulerAngles == upDirection.eulerAngles)
-            {
-                //print("Coming up");
-                // Get next block in a direction
-                float tile1DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
-                float tile2DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
-                float tile3DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
-
-                float min = Mathf.Min(Mathf.Min(tile1DistToTarget, tile2DistToTarget), tile3DistToTarget);
-
-                if (tile1DistToTarget == min)
-                {
-                    transform.eulerAngles = rightDirection.eulerAngles;
-                }
-                else if (tile2DistToTarget == min)
-                {
-                    transform.eulerAngles = upDirection.eulerAngles;
-                }
-                else if (tile3DistToTarget == min)
-                {
-                    transform.eulerAngles = leftDirection.eulerAngles;
-                }
-            }
-            // Coming left ╬
-            else if (transform.eulerAngles == leftDirection.eulerAngles)
-            {
-                // print("Coming left");
-                // Get next block in a direction
-                float tile1DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
-                float tile2DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
-                float tile3DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
-
-                float min = Mathf.Min(Mathf.Min(tile1DistToTarget, tile2DistToTarget), tile3DistToTarget);
-
-                if (tile1DistToTarget == min)
-                {
-                    transform.eulerAngles = upDirection.eulerAngles;
-                }
-                else if (tile2DistToTarget == min)
-                {
-                    transform.eulerAngles = leftDirection.eulerAngles;
-                }
-                else if (tile3DistToTarget == min)
-                {
-                    transform.eulerAngles = downDirection.eulerAngles;
-                }
-            }
-            // Coming right ╬
-            else if (transform.eulerAngles == rightDirection.eulerAngles)
-            {
-                //print("Coming right");
-                // Get next block in a direction
-                float tile1DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
-                float tile2DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
-                float tile3DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
-
-                float min = Mathf.Min(Mathf.Min(tile1DistToTarget, tile2DistToTarget), tile3DistToTarget);
-
-                if (tile1DistToTarget == min)
-                {
-                    transform.eulerAngles = downDirection.eulerAngles;
-                }
-                else if (tile2DistToTarget == min)
-                {
-                    transform.eulerAngles = rightDirection.eulerAngles;
-                }
-                else if (tile3DistToTarget == min)
-                {
-                    transform.eulerAngles = upDirection.eulerAngles;
-                }
-            }
-
-        }
+        turnResolver.HandleRotationsBasedOnTarget(nextBlock, targetPos);
     }
-
-    BlockType GetNextBlockType(GameObject tile)
-    {
-        //string blockName = tile.transform.name;
-        string blockName = tile.transform.tag;
-
-        switch (blockName)
-        {
-            // DECISION BLOCKS ///////////////////////////////////////
-            case "LeftUpDown":
-                return BlockType.leftUpDown;
-                break;
-            case "RightUpDown":
-                return BlockType.rightUpDown;
-                break;
-            case "LeftRightDown":
-                return BlockType.leftRightDown;
-                break;
-            case "LeftRightUp":
-                return BlockType.leftRightUp;
-                break;
-            case "Cross":
-                return BlockType.cross;
-                break;
-            // DECISION BLOCKS ///////////////////////////////////////
-            case "DownLeft":
-                return BlockType.downLeft;
-                break;
-            case "UpRight":
-                return BlockType.upRight;
-                break;
-            case "UpLeft":
-                return BlockType.upLeft;
-                break;
-            case "DownRight":
-                return BlockType.downRight;
-                break;
-            case "Reverse":
-                return BlockType.reverse;
-                break;
-            case "LeftRight":
-                return BlockType.leftRight;
-                break;
-            case "NA":
-                return BlockType.none;
-                break;
-            default:
-                // print("ERROR GetTileType");
-                return BlockType.none;
-                break;
-        }
-
-    }
-
     private void MoveForward()
     {
         transform.position += transform.forward * Time.deltaTime * speed;
@@ -646,24 +141,6 @@ public class Ghost : MonoBehaviour
             return (hit.transform.gameObject);
         }
         return null;
-    }
-    private Vector3 GetForwardBlockPos()
-    {
-        Debug.DrawRay(transform.position, transform.forward, Color.yellow, 3f);
-        return (transform.position + transform.forward);
-
-    }
-    private Vector3 GetLeftBlockPos()
-    {
-        Debug.DrawRay(transform.position, -transform.right, Color.cyan, 3f);
-
-        return (transform.position + -transform.right);
-    }
-    private Vector3 GetRightBlockPos()
-    {
-        Debug.DrawRay(transform.position, transform.right, Color.red, 3f);
-        return (transform.position + transform.right);
-
     }
     public void ToggleGhostMode(string mode)
     {
@@ -794,4 +271,530 @@ class GhostTargetSelector
 
         return new GhostTarget(player.transform.position, Color.yellow);
     }
+}
+enum GhostBlockType
+{
+    none,
+    upRight,
+    upLeft,
+    downRight,
+    downLeft,
+    leftUpDown,
+    rightUpDown,
+    leftRightDown,
+    leftRightUp,
+    cross,
+    reverse,
+    leftRight
+}
+
+class GhostTurnResolver
+{
+    readonly Transform transform;
+    readonly Quaternion upDirection = Quaternion.Euler(0, 0, 0);
+    readonly Quaternion downDirection = Quaternion.Euler(0, -180, 0);
+    readonly Quaternion leftDirection = Quaternion.Euler(0, -90, 0);
+    readonly Quaternion rightDirection = Quaternion.Euler(0, 90, 0);
+
+    public GhostTurnResolver(Transform transform)
+    {
+        this.transform = transform;
+    }
+    public void HandleRotationsBasedOnTarget(GameObject nextBlock, Vector3 targetPos)
+    {
+        // Rotates gameobject based on
+        GhostBlockType nextGhostBlockType = GetNextBlockType(nextBlock);
+
+        // LEFT RIGHT ONLY
+        if (nextGhostBlockType == GhostBlockType.leftRight)
+        {
+            //print("Coming right");
+            // Get next block in a direction
+            float tile1DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
+            float tile2DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
+
+            if (tile1DistToTarget < tile2DistToTarget)
+            {
+                transform.eulerAngles = leftDirection.eulerAngles;
+            }
+            else
+            {
+                transform.eulerAngles = rightDirection.eulerAngles;
+            }
+        }
+
+        // REVERSE BLOCK
+        if (nextGhostBlockType ==GhostBlockType.reverse)
+        {
+            if (transform.eulerAngles == leftDirection.eulerAngles)
+            {
+                transform.eulerAngles = rightDirection.eulerAngles;
+            }
+            else if (transform.eulerAngles == rightDirection.eulerAngles)
+            {
+                transform.eulerAngles = leftDirection.eulerAngles;
+            }
+        }
+
+        // STANDARD BLOCKS
+        if (nextGhostBlockType == GhostBlockType.upRight)
+        {
+            if (transform.eulerAngles == leftDirection.eulerAngles)
+            {
+                transform.eulerAngles = upDirection.eulerAngles;
+            }
+            else if (transform.eulerAngles == downDirection.eulerAngles)
+            {
+                transform.eulerAngles = rightDirection.eulerAngles;
+            }
+        }
+
+        if (nextGhostBlockType == GhostBlockType.upLeft)
+        {
+            if (transform.eulerAngles == rightDirection.eulerAngles)
+            {
+                transform.eulerAngles = upDirection.eulerAngles;
+            }
+            else if (transform.eulerAngles == downDirection.eulerAngles)
+            {
+                transform.eulerAngles = leftDirection.eulerAngles;
+            }
+        }
+
+        if (nextGhostBlockType == GhostBlockType.downLeft)
+        {
+
+            if (transform.eulerAngles == rightDirection.eulerAngles)
+            {
+                transform.eulerAngles = downDirection.eulerAngles;
+            }
+            if (transform.eulerAngles == upDirection.eulerAngles)
+            {
+                transform.eulerAngles = leftDirection.eulerAngles;
+            }
+        }
+
+        if (nextGhostBlockType == GhostBlockType.downRight)
+        {
+            if (transform.eulerAngles == leftDirection.eulerAngles)
+            {
+                transform.eulerAngles = downDirection.eulerAngles;
+            }
+            if (transform.eulerAngles == upDirection.eulerAngles)
+            {
+                transform.eulerAngles = rightDirection.eulerAngles;
+            }
+        }
+
+        // DECISION BLOCKs
+        // ¦ done
+        // ¦ done
+        // - done
+        // -  done
+        // + done
+
+        // DECISION BLOCK - LEFT UP DOWN ¦
+        if (nextGhostBlockType == GhostBlockType.leftUpDown)
+        {
+            //print("GHOST - next block = " + nextBlock.tag);
+
+            // COMING RIGHT ¦
+            if (transform.eulerAngles == rightDirection.eulerAngles)
+            {
+
+                // Get neighbour blocks
+                float tile1DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
+                float tile2DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
+
+                if (tile1DistToTarget < tile2DistToTarget)
+                {
+                    transform.eulerAngles = upDirection.eulerAngles;
+                }
+                else
+                {
+                    transform.eulerAngles = downDirection.eulerAngles;
+                }
+            }
+            // COMING UP ¦
+            else if (transform.eulerAngles == upDirection.eulerAngles)
+            {
+                // Get next block in a direction
+                float forwardDistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
+                float westDistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
+
+                if (forwardDistToTarget < westDistToTarget)
+                {
+                    transform.eulerAngles = upDirection.eulerAngles;
+                }
+                else
+                {
+                    transform.eulerAngles = leftDirection.eulerAngles;
+                }
+            }
+            // COMING DOWN ¦
+            //else if (transform.eulerAngles == downDirection.eulerAngles)
+            else if (transform.eulerAngles == downDirection.eulerAngles)
+            {
+                //print("Coming down    ");
+                // Get next block in a direction
+                float tile1DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
+                float tile2DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
+
+                if (tile1DistToTarget < tile2DistToTarget)
+                {
+                    transform.eulerAngles = downDirection.eulerAngles;
+                }
+                else
+                {
+                    transform.eulerAngles = leftDirection.eulerAngles;
+                }
+            }
+        }
+
+        // DECISION BLOCK - RIGHT LEFT DOWN -
+        else if (nextGhostBlockType == GhostBlockType.leftRightDown)
+        {
+            // COMING RIGHT -
+            if (transform.eulerAngles == rightDirection.eulerAngles)
+            {
+
+                // Get neighbour blocks
+                float tile1DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
+                float tile2DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
+
+                if (tile1DistToTarget < tile2DistToTarget)
+                {
+                    transform.eulerAngles = rightDirection.eulerAngles;
+                }
+                else
+                {
+                    transform.eulerAngles = downDirection.eulerAngles;
+                }
+            }
+            // COMING UP -
+            else if (transform.eulerAngles == upDirection.eulerAngles)
+            {
+                // print("Coming up");
+                // Get next block in a direction
+                float tile1DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
+                float tile2DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
+
+                if (tile1DistToTarget < tile2DistToTarget)
+                {
+                    transform.eulerAngles = rightDirection.eulerAngles;
+                }
+                else
+                {
+                    transform.eulerAngles = leftDirection.eulerAngles;
+                }
+            }
+            // COMING LEFT -
+            else if (transform.eulerAngles == leftDirection.eulerAngles)
+            {
+                //print("Coming left");
+                // Get next block in a direction
+                float tile1DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
+                float tile2DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
+
+                if (tile1DistToTarget < tile2DistToTarget)
+                {
+                    transform.eulerAngles = leftDirection.eulerAngles;
+                }
+                else
+                {
+                    transform.eulerAngles = downDirection.eulerAngles;
+                }
+            }
+        }
+
+        // DECISION BLOCK - RIGHT UP DOWN ¦
+        else if (nextGhostBlockType == GhostBlockType.rightUpDown)
+        {
+            // Coming Up ¦
+            if (transform.eulerAngles == upDirection.eulerAngles)
+            {
+                //print("Coming up");
+                // Get next block in a direction
+                float tile1DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
+                float tile2DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
+
+                if (tile1DistToTarget < tile2DistToTarget)
+                {
+                    transform.eulerAngles = rightDirection.eulerAngles;
+                }
+                else
+                {
+                    transform.eulerAngles = upDirection.eulerAngles;
+                }
+            }
+            // Coming down ¦
+            else if (transform.eulerAngles == downDirection.eulerAngles)
+            {
+                //print("Coming down");
+                // Get next block in a direction
+                float tile1DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
+                float tile2DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
+                //print("Coming down");
+
+                if (tile1DistToTarget < tile2DistToTarget)
+                {
+                    //print("Coming down");
+                    transform.eulerAngles = rightDirection.eulerAngles;
+                }
+                else
+                {
+                    transform.eulerAngles = downDirection.eulerAngles;
+                }
+            }
+            // Coming left ¦
+            else if (transform.eulerAngles == leftDirection.eulerAngles)
+            {
+                // Get next block
+                //print("Coming left");
+                float tile1DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
+                float tile2DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
+
+                if (tile1DistToTarget < tile2DistToTarget)
+                {
+                    transform.eulerAngles = downDirection.eulerAngles;
+                }
+                else
+                {
+                    transform.eulerAngles = upDirection.eulerAngles;
+                }
+            }
+        }
+
+        // DECISION BLOCK - LEFT RIGHT UP -
+        else if (nextGhostBlockType == GhostBlockType.leftRightUp)
+        {
+            // Coming down -
+            if (transform.eulerAngles == downDirection.eulerAngles)
+            {
+                //print("Coming down");
+                // Get next block in a direction
+                float tile1DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
+                float tile2DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
+
+                if (tile1DistToTarget < tile2DistToTarget)
+                {
+                    transform.eulerAngles = rightDirection.eulerAngles;
+                }
+                else
+                {
+                    transform.eulerAngles = leftDirection.eulerAngles;
+                }
+            }
+            // Coming down -
+            else if (transform.eulerAngles == leftDirection.eulerAngles)
+            {
+                //print("Coming left");
+                // Get next block in a direction
+                float tile1DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
+                float tile2DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
+
+                if (tile1DistToTarget < tile2DistToTarget)
+                {
+                    transform.eulerAngles = upDirection.eulerAngles;
+                }
+                else
+                {
+                    transform.eulerAngles = leftDirection.eulerAngles;
+                }
+            }
+            // Coming right -
+            else if (transform.eulerAngles == rightDirection.eulerAngles)
+            {
+                //print("Coming right");
+                // Get next block in a direction
+                float tile1DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
+                float tile2DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
+
+                if (tile1DistToTarget < tile2DistToTarget)
+                {
+                    transform.eulerAngles = upDirection.eulerAngles;
+                }
+                else
+                {
+                    transform.eulerAngles = rightDirection.eulerAngles;
+                }
+            }
+
+        }
+
+        // DECISION BLOCK - CROSS +
+        else if (nextGhostBlockType == GhostBlockType.cross)
+        {
+            //print("=>>>>>> CROSS ");
+            // Coming down +
+            if (transform.eulerAngles == downDirection.eulerAngles)
+            {
+
+                // Get next block in a direction
+                float tile1DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
+                float tile2DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
+                float tile3DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
+
+                float min = Mathf.Min(Mathf.Min(tile1DistToTarget, tile2DistToTarget), tile3DistToTarget);
+
+                if (tile1DistToTarget == min)
+                {
+                    transform.eulerAngles = rightDirection.eulerAngles;
+                }
+                else if (tile2DistToTarget == min)
+                {
+                    transform.eulerAngles = leftDirection.eulerAngles;
+                }
+                else if (tile3DistToTarget == min)
+                {
+                    transform.eulerAngles = downDirection.eulerAngles;
+                }
+            }
+            // Coming up +
+            else if (transform.eulerAngles == upDirection.eulerAngles)
+            {
+                //print("Coming up");
+                // Get next block in a direction
+                float tile1DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
+                float tile2DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
+                float tile3DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
+
+                float min = Mathf.Min(Mathf.Min(tile1DistToTarget, tile2DistToTarget), tile3DistToTarget);
+
+                if (tile1DistToTarget == min)
+                {
+                    transform.eulerAngles = rightDirection.eulerAngles;
+                }
+                else if (tile2DistToTarget == min)
+                {
+                    transform.eulerAngles = upDirection.eulerAngles;
+                }
+                else if (tile3DistToTarget == min)
+                {
+                    transform.eulerAngles = leftDirection.eulerAngles;
+                }
+            }
+            // Coming left +
+            else if (transform.eulerAngles == leftDirection.eulerAngles)
+            {
+                // print("Coming left");
+                // Get next block in a direction
+                float tile1DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
+                float tile2DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
+                float tile3DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
+
+                float min = Mathf.Min(Mathf.Min(tile1DistToTarget, tile2DistToTarget), tile3DistToTarget);
+
+                if (tile1DistToTarget == min)
+                {
+                    transform.eulerAngles = upDirection.eulerAngles;
+                }
+                else if (tile2DistToTarget == min)
+                {
+                    transform.eulerAngles = leftDirection.eulerAngles;
+                }
+                else if (tile3DistToTarget == min)
+                {
+                    transform.eulerAngles = downDirection.eulerAngles;
+                }
+            }
+            // Coming right +
+            else if (transform.eulerAngles == rightDirection.eulerAngles)
+            {
+                //print("Coming right");
+                // Get next block in a direction
+                float tile1DistToTarget = Vector3.Distance(GetRightBlockPos(), targetPos);
+                float tile2DistToTarget = Vector3.Distance(GetForwardBlockPos(), targetPos);
+                float tile3DistToTarget = Vector3.Distance(GetLeftBlockPos(), targetPos);
+
+                float min = Mathf.Min(Mathf.Min(tile1DistToTarget, tile2DistToTarget), tile3DistToTarget);
+
+                if (tile1DistToTarget == min)
+                {
+                    transform.eulerAngles = downDirection.eulerAngles;
+                }
+                else if (tile2DistToTarget == min)
+                {
+                    transform.eulerAngles = rightDirection.eulerAngles;
+                }
+                else if (tile3DistToTarget == min)
+                {
+                    transform.eulerAngles = upDirection.eulerAngles;
+                }
+            }
+
+        }
+    }
+
+    Vector3 GetForwardBlockPos()
+    {
+        Debug.DrawRay(transform.position, transform.forward, Color.yellow, 3f);
+        return transform.position + transform.forward;
+    }
+
+    Vector3 GetLeftBlockPos()
+    {
+        Debug.DrawRay(transform.position, -transform.right, Color.cyan, 3f);
+        return transform.position + -transform.right;
+    }
+
+    Vector3 GetRightBlockPos()
+    {
+        Debug.DrawRay(transform.position, transform.right, Color.red, 3f);
+        return transform.position + transform.right;
+    }
+
+    GhostBlockType GetNextBlockType(GameObject tile)
+    {
+        //string blockName = tile.transform.name;
+        string blockName = tile.transform.tag;
+
+        switch (blockName)
+        {
+            // DECISION BLOCKS ///////////////////////////////////////
+            case "LeftUpDown":
+                return GhostBlockType.leftUpDown;
+
+            case "RightUpDown":
+                return GhostBlockType.rightUpDown;
+
+            case "LeftRightDown":
+                return GhostBlockType.leftRightDown;
+
+            case "LeftRightUp":
+                return GhostBlockType.leftRightUp;
+
+            case "Cross":
+                return GhostBlockType.cross;
+
+            // DECISION BLOCKS ///////////////////////////////////////
+            case "DownLeft":
+                return GhostBlockType.downLeft;
+
+            case "UpRight":
+                return GhostBlockType.upRight;
+
+            case "UpLeft":
+                return GhostBlockType.upLeft;
+
+            case "DownRight":
+                return GhostBlockType.downRight;
+
+            case "Reverse":
+                return GhostBlockType.reverse;
+
+            case "LeftRight":
+                return GhostBlockType.leftRight;
+
+            case "NA":
+                return GhostBlockType.none;
+
+            default:
+                // print("ERROR GetTileType");
+                return GhostBlockType.none;
+
+        }
+
+    }
+
 }
