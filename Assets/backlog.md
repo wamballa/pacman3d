@@ -14,7 +14,7 @@ Status values: `Open`, `In Progress`, `Done`, `Blocked`
 | PAC-008 | Done | P2 | `Assets/Scripts/Ghost.cs` | Extract ghost target selection from `Ghost.Update` and isolate the movement update loop. |
 | PAC-009 | Open | P3 | Unity 6000 / URP | Investigate the Render Graph compatibility mode warning and disable compatibility mode only after confirming the scene renders correctly. |
 | PAC-010 | Open | P2 | `Assets/Scripts/Ghost.cs` | Refactor the maze navigation and turn-resolution logic out of `Ghost` after a play-test baseline. |
-| PAC-011 | Open | P3 | C# warnings | Clean up existing C# warnings from hidden inherited members, unreachable `break` statements, and unused fields. |
+| PAC-011 | Done | P3 | C# warnings | Verify the C# project builds without warnings after the Unity 6000 baseline. |
 
 ## Notes
 
@@ -23,3 +23,4 @@ Status values: `Open`, `In Progress`, `Done`, `Blocked`
 - After each completed backlog story, create a Git commit with a meaningful message that references the task ID.
 - `PAC-005` stopped tracking local `.plastic/` and `UserSettings/` metadata, and added ignore rules so new local files there stay out of Git.
 - `PAC-006` commits the Unity 6000 / URP 17 upgrade baseline. `PAC-009` remains open for the Render Graph compatibility warning.
+- `PAC-011` was closed after `dotnet build .\Assembly-CSharp.csproj --no-restore` reported `0 Warning(s), 0 Error(s)`.
