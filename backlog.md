@@ -4,7 +4,7 @@ Status values: `Open`, `In Progress`, `Done`, `Blocked`
 
 | ID | Status | Priority | Area | Task |
 | --- | --- | --- | --- | --- |
-| PAC-001 | Open | P1 | `Assets/Scripts/Ghost.cs` | Fix invalid `Vector3` null checks for Pinky/Inky chase targets. |
+| PAC-001 | Done | P1 | `Assets/Scripts/Ghost.cs` | Fix invalid `Vector3` null checks for Pinky/Inky chase targets. |
 | PAC-002 | Open | P1 | `Assets/Scripts/PlayerController.cs` | Remove runtime dependency on `UnityEditor`. |
 | PAC-003 | Open | P2 | `Assets/Scripts/EatPill.cs` | Make win/completion check include power pills and avoid scanning every frame. |
 | PAC-004 | Open | P3 | `Assets/Scripts/PlayerController.cs` | Fix footstep audio cycling so the final clip can play and empty arrays are safe. |

@@ -21,6 +21,8 @@ public class GameManager : MonoBehaviour
     // Targets
     [HideInInspector] public Vector3 pinkyTargetPos;
     [HideInInspector] public Vector3 inkyTargetPos;
+    bool hasPinkyTarget;
+    bool hasInkyTarget;
 
     float timer;
     float timerDelay;
@@ -170,20 +172,24 @@ public class GameManager : MonoBehaviour
     public void SetPinkyTarget(Vector3 targetPos)
     {
         pinkyTargetPos = targetPos;
+        hasPinkyTarget = true;
         //print("pinky target = " + pinkyTarget);
     }
-    public Vector3 GetPinkyTarget()
+    public bool TryGetPinkyTarget(out Vector3 targetPos)
     {
-        return pinkyTargetPos;
+        targetPos = pinkyTargetPos;
+        return hasPinkyTarget;
     }
     public void SetInkyTarget(Vector3 targetPos)
     {
         inkyTargetPos = targetPos;
+        hasInkyTarget = true;
         //print("inky target = " + inkyTarget);
     }
-    public Vector3 GetInkyTarget()
+    public bool TryGetInkyTarget(out Vector3 targetPos)
     {
-        return inkyTargetPos;
+        targetPos = inkyTargetPos;
+        return hasInkyTarget;
     }
 
 }

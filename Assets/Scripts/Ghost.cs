@@ -99,8 +99,10 @@ public class Ghost : MonoBehaviour
             switch (ghostName)
             {
                 case "Pinky":
-                    targetPos = gameManager.GetPinkyTarget();
-                    if (targetPos == null) target = player;
+                    if (!gameManager.TryGetPinkyTarget(out targetPos))
+                    {
+                        targetPos = player.transform.position;
+                    }
                     Debug.DrawLine(transform.position, targetPos, Color.magenta, 0.1f);
                     break;
                 case "Blinky":
@@ -108,8 +110,10 @@ public class Ghost : MonoBehaviour
                     Debug.DrawLine(transform.position, targetPos, Color.red, 0.1f);
                     break;
                 case "Inky":
-                    targetPos = gameManager.GetInkyTarget();
-                    if (targetPos == null) target = player;
+                    if (!gameManager.TryGetInkyTarget(out targetPos))
+                    {
+                        targetPos = player.transform.position;
+                    }
                     Debug.DrawLine(transform.position, targetPos, Color.cyan, 0.1f);
                     break;
                 case "Clyde":
